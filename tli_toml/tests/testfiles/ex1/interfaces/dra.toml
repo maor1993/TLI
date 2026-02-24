@@ -1,0 +1,43 @@
+tli_version = "0.1.0"
+name = "vgb"
+
+[properties.parameters]
+addr_width = { min = 1, max = 32 }
+data_width = { min = 8, max = 32, step = 8 }
+crc_width = { min = 3, max = 32 }
+[properties.ports]
+addr   = {type="port", width = "addr_width" }
+rdaddr = {type="port", width = "addr_width" }
+start  = {type="port", width = 1 }
+rw     = {type="port", width = 1 }
+wdata  = {type="port", width = "data_width" }
+wcrc   = {type="port", width = "crc_width" }
+rcrc   = {type="port", width = "crc_width" }
+end    = {type="port", width = 1 , default   ="1"}
+err    = {type="port", width = 1 }
+rdata  = {type="port", width = "data_width" }
+
+[modport.master]
+addr = { direction = "output", presence = "required" }
+rdaddr = { direction = "output", presence = "required" }
+start = { direction = "output", presence = "required" }
+rw = { direction = "output", presence = "required" }
+wdata = { direction = "output", presence = "required" }
+wcrc = { direction = "output", presence = "optional" }
+rcrc = { direction = "input", presence = "optional" }
+end = { direction = "input", presence = "required" }
+err = { direction = "input", presence = "required" }
+rdata = { direction = "input", presence = "required" }
+
+
+[modport.slave]
+addr = { direction = "input", presence = "required" }
+rdaddr = { direction = "input", presence = "required" }
+start = { direction = "input", presence = "required" }
+rw = { direction = "input", presence = "required" }
+wdata = { direction = "input", presence = "required" }
+wcrc = { direction = "input", presence = "optional" }
+rcrc = { direction = "output", presence = "optional" }
+end = { direction = "output", presence = "required" }
+err = { direction = "output", presence = "required" }
+rdata = { direction = "output", presence = "required" }

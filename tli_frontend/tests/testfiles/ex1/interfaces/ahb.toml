@@ -1,0 +1,52 @@
+tli_version = "0.1.0"
+name = "ahb"
+
+[properties.parameters]
+data_width = { min = 32, max = 1024 }
+
+[properties.ports]
+haddr     = {type="port", width = 32 }
+hburst    = {type="port", width = 3 }
+hmastlock = {type="port", width = 1 }
+hprot     = {type="port", width = 4 }
+hsize     = {type="port", width = 3 }
+hnonsec   = {type="port", width = 1 }
+htrans    = {type="port", width = 2 }
+hwdata    = {type="port", width = "data_width" }
+hwrite    = {type="port", width = 1 }
+hrdata    = {type="port", width = "data_width" }
+hready    = {type="port", width = 1 }
+hresp     = {type="port", width = 1 }
+hsel      = {type="port", width = 1 }
+
+
+[modport.master]
+haddr = { direction = "output"    , presence = "required" }
+hburst = { direction = "output"   , presence = "required" }
+hmastlock = { direction = "output", presence = "required" }
+hprot = { direction = "output"    , presence = "required" }
+hsize = { direction = "output"    , presence = "required" }
+hnonsec = { direction = "output"  , presence = "optional" }
+htrans = { direction = "output"   , presence = "required" }
+hwdata = { direction = "output"   , presence = "required" }
+hwrite = { direction = "output"   , presence = "required" }
+hrdata = { direction = "input"    , presence = "required" }
+hready = { direction = "input"    , presence = "required" }
+hresp = { direction = "input"     , presence = "required" }
+hsel = { direction = "output"     , presence = "optional" }
+
+
+[modport.slave]
+haddr = { direction = "input"    , presence = "required" }
+hburst = { direction = "input"   , presence = "required" }
+hmastlock = { direction = "input", presence = "required" }
+hprot = { direction = "input"    , presence = "required" }
+hsize = { direction = "input"    , presence = "required" }
+hnonsec = { direction = "input"  , presence = "optional" }
+htrans = { direction = "input"   , presence = "required" }
+hwdata = { direction = "input"   , presence = "required" }
+hwrite = { direction = "input"   , presence = "required" }
+hrdata = { direction = "output"  , presence = "required" }
+hready = { direction = "output"  , presence = "required" }
+hresp = { direction = "output"   , presence = "required" }
+hsel = { direction = "input"     , presence = "optional" }

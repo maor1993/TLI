@@ -1,0 +1,25 @@
+tli_version = "0.1.0"
+name = "block_a"
+
+[requires]
+interfaces = [
+   "tests/testfiles/ex1/interfaces/ahb.toml",
+   "tests/testfiles/ex1/interfaces/apb.toml"
+]
+
+
+[properties.parameters]
+
+[properties.ports]
+top1 = {type="ahb",direction="slave",clock="clk"}
+top2 = {type="apb",direction="master",clock="clk",parameters={addr_width=32,data_width=32}}
+top3 = {type="apb",direction="master",clock="clk",parameters={addr_width=10,data_width=32}}
+clk = {type="clock",direction="input",width=1,freq=500}
+rstn = {type="reset",direction="input",width=1,clock=""}
+en = {type="reset",direction="input",width=1,clock="clk"}
+
+
+[data.file_path]
+path= "rtl/block_a.v"
+[data.depends.revs]
+ex1 = {path="tests/testfiles/ex1",build_type="list",default=true}

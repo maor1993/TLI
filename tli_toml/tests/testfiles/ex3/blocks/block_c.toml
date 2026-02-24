@@ -1,0 +1,17 @@
+tli_version = "0.1.0"
+name="block_c"
+
+[properties.parameters]
+NUM_DEVS = {min=4}
+BIT_WIDTH = {min=16}
+
+
+[properties.ports]
+i_input_data  = {type="port",width=["NUM_DEVS","BIT_WIDTH"],direction="input"}
+clk = {type="clock",direction="input",width=1,freq=125}
+rstn = {type="reset",direction="input",width=1,clock=""}
+en = {type="reset",direction="input",width=1,clock="clk"}
+
+
+[data.file_path]
+path= ""

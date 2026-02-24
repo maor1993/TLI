@@ -1,0 +1,9 @@
+tli_version = "0.1.0"
+
+
+
+[constraints.pulse]
+parameters = [{name="setup",default=1},{name="hold",default=1}]
+ruleset = [
+    "set_multicycle_path -setup {setup} -hold {hold} -from [get_pins {output}] -to [get_pins {input}]"
+]

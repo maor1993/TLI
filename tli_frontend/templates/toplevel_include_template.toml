@@ -1,0 +1,5 @@
+# the only essential thing to add to an include file is the version.
+tli_version = "0.1.0" # TLI version right now is 0.1.0
+
+
+# any connections, instances or constraints defined in the include files will be merged.

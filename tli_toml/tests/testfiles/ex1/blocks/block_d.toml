@@ -1,0 +1,21 @@
+tli_version = "0.1.0"
+name = "block_d"
+
+[requires]
+interfaces = [
+    "tests/testfiles/ex1/interfaces/vgb.toml",
+]
+
+[properties.parameters]
+
+
+[properties.ports]
+top1 = {type="vgb",direction="slave",clock="clk",parameters={addr_width=4,data_width=32,crc_width=3}}
+o_ddd_en = {type="port",direction="output",width=32}
+o_ddd_trig = {type = "port",direction="output",width=1}
+clk = {type="clock",direction="input",width=1,freq=500}
+rstn = {type="reset",direction="input",width=1,clock=""}
+
+
+[data.file_path]
+path= ""

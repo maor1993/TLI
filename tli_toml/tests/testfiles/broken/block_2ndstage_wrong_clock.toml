@@ -1,0 +1,17 @@
+tli_version = "0.1.0"
+name="block_d"
+
+[requires]
+interfaces = [
+    "tests/testfiles/ex1/interfaces/apb.toml"
+]
+
+[properties.ports]
+i_input_data  = {type="port",width=48,direction="input"}
+i_wr          = {type="port",width=1,direction="input"}
+databus       = {type="APB",clock="cck",direction="master",parameters={data_width=32,addr_width=16}}
+clk = {type="clock",direction="input",width=1,freq=500}
+rstn = {type="reset",direction="input",width=1,clock=""}
+
+[data.file_path]
+path= ""

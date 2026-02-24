@@ -1,0 +1,113 @@
+digraph G {
+    // splines = ortho;
+    style=invis;
+    rankdir = "LR";
+    label="toplevel1 - July 15th, 2024 3f5ad9ff"
+    labelloc="t"
+    graph [fontname = "helvetica"];
+    node [fontname = "helvetica"];
+    edge [fontname = "helvetica"];
+    fontsize=40;
+
+    subgraph cluster_inputs {
+        style=invis;
+        node [style = filled; shape=cds];
+
+        ahb_top [label = "ahb_top";];
+        en [label = "en";];
+        ddd_en [label = "ddd_en";];
+        ggg_clk [label = "ggg_clk";];
+        rstn [label = "rstn";];
+    }
+    subgraph cluster_outputs {
+        style=invis;
+        node [style = filled; shape=cds];
+        o_output1 [label = "o_output1";];
+        o_output2 [label = "o_output2";];
+        o_output3 [label = "o_output3";];
+    }
+    
+    
+    
+    /**
+     * Entities
+     */
+    subgraph instances {
+        node [shape = record; fillcolor="#fcfd91" ;style=filled];
+
+        block_a_inst [label="{{<top1> top1|<clk> clk|<rstn> rstn|<en> en}|block_a_inst|{<top2>top2|<top3>top3}}"]
+        block_b_inst [label="{{<top1> top1|<clk> clk|<rstn> rstn|<en> en}|block_b_inst|{<top2>top2}}"]
+    
+
+        block_c1_inst [label= "{{<top1> top1|<i_ddd_en> i_ddd_en|<i_ddd_trig> i_ddd_trig|<clk> clk|<rstn> rstn|<en> en}|block_c1_inst|{<o_output1> o_output1|<o_output2> o_output2|<o_output3> o_output3}}"];
+        block_c2_inst [label= "{{<top1> top1|<i_ddd_en> i_ddd_en|<i_ddd_trig> i_ddd_trig|<clk> clk|<rstn> rstn|<en> en}|block_c2_inst|{<o_output1> o_output1|<o_output2> o_output2|<o_output3> o_output3}}"];
+        block_d_inst [label = "{{<top1> top1 | <clk> clk | <rstn> rstn| <en> en}| block_d_inst | {<o_ddd_en> o_ddd_en | <o_ddd_trig> o_ddd_trig}}"];
+
+    }
+    
+    
+    /**
+     * Relationships
+     */
+    subgraph buses {
+        // edge[style=invis];
+        subgraph apb {
+            edge [color = blue; penwidth=3];
+            block_a_inst:top2:e -> block_b_inst:top1:w [label = "gdf_apb";];
+            block_a_inst:top3:e -> block_c1_inst:top1:w [label = "ddd_apb";];
+            block_a_inst:top3:e -> block_c2_inst:top1:w [label = "ddd_apb";];
+        }
+        subgraph ahb {
+            edge [color = black; penwidth=3];
+            ahb_top -> block_a_inst:top1:w [label = "ahb_top";];
+        }
+        subgraph vgb {
+            edge [color = aquamarine; penwidth=3];
+            block_b_inst:top2:e -> block_d_inst:top1:w [label = "dgd_vgb";];
+        }
+    }
+    subgraph wires {
+        // edge[style=invis];
+        edge [color = green;];
+        block_d_inst:o_ddd_en:e -> block_c1_inst:i_ddd_en:w [label = "ddd_en[0]";];
+        block_d_inst:o_ddd_trig:e -> block_c1_inst:i_ddd_trig:w [label = "ddd_trig";];
+        block_d_inst:o_ddd_en:e -> block_c2_inst:i_ddd_en:w [label = "ddd_en[1]";];
+        block_d_inst:o_ddd_trig:e -> block_c2_inst:i_ddd_trig:w [label = "ddd_trig";];
+        block_c1_inst:o_output1:e -> o_output1:w [tooltip = "o_output1";];
+        block_c1_inst:o_output2:e -> o_output2:w [tooltip = "o_output2";];
+        block_c1_inst:o_output3:e -> o_output3:w [tooltip = "o_output3";];
+    }
+    subgraph clocks {
+        // edge[style=invis];
+        subgraph ggg_clk {
+            edge [color = red; ];
+            ggg_clk:e -> block_a_inst:clk:w;
+            ggg_clk:e -> block_b_inst:clk:w;
+            ggg_clk:e -> block_c1_inst:clk:w;
+            ggg_clk:e -> block_c2_inst:clk:w;
+            ggg_clk:e -> block_d_inst:clk:w;
+        }
+    }
+    subgraph resets {
+        // edge[style=invis];
+        subgraph rstn {
+            edge [color = cadetblue;];
+            rstn:e -> block_a_inst:rstn:w;
+            rstn:e -> block_b_inst:rstn:w;
+            rstn:e -> block_c1_inst:rstn:w;
+            rstn:e -> block_c2_inst:rstn:w;
+            rstn:e -> block_d_inst:rstn:w;
+        }
+        subgraph ddd_en {
+            edge [color = cornflowerblue;];
+            ddd_en:e -> block_c1_inst:en:w;
+            ddd_en:e -> block_c2_inst:en:w;
+        }
+        subgraph en {
+            edge [color = chocolate;];
+            en:e -> block_a_inst:en:w;
+            en:e -> block_b_inst:en:w;
+            en:e -> block_d_inst:en:w;
+        }
+    }
+}

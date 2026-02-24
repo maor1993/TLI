@@ -1,0 +1,25 @@
+tli_version = "0.1.0" # TLI version right now is 0.1.0
+name = "" #write the name of the interface here, case sensitive
+
+[properties.parameters]
+# write the name of parameters you want to use here:
+# for example: (min is the default value)
+addr_width = { min = 1, max = 32 }           # address width (valid range)
+
+[properties.ports]
+# write the ports for this interface here, you need to mention the type (only port is supported now)
+# and the width as a number, string or array 
+# for esample:
+paddr   = {type="port", width = "addr_width" }   # address
+
+
+# define modports for the interface, where the direciton and optional signals are defined.
+# for example, modport direciton "master" has paddr as an output and is NOT optional
+[modport.master]
+paddr = { direction = "output", presence = "optional" }
+
+
+# antoher modport with a different direciton.
+[modport.slave]
+paddr = { direction = "input", presence = "required" }
+

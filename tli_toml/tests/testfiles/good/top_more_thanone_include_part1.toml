@@ -1,0 +1,148 @@
+tli_version = "0.1.0"
+name = "top5"
+
+[requires]
+interfaces = ["tests/testfiles/ex2/interfaces/apb.toml"]
+blocks = [
+    "tests/testfiles/ex2/blocks/block_a.toml",
+    "tests/testfiles/ex2/blocks/block_b.toml",
+    "tests/testfiles/ex2/blocks/block_c.toml",
+    "tests/testfiles/ex2/blocks/block_d.toml",
+    "tests/testfiles/ex2/blocks/block_e.toml",
+]
+includes = [
+    "tests/testfiles/good/top_more_thanone_include_part2.toml",
+    "tests/testfiles/good/top_more_thanone_include_part3.toml"
+]
+
+
+[properties.ports]
+databus = { type = "APB",clock="clk_y", direction = "master", parameters = { data_width = 32, addr_width = 16 } }
+clk_x = {type="clock",width=1,direction="input",freq=125}
+clk_y = {type="clock",width=1,direction="input",freq=125}
+rstn = {type="reset",width=1,direction="input",clock=""}
+en_x = {type="reset",width=1,direction="input",clock="clk_x"}
+en_y = {type="reset",width=1,direction="input",clock="clk_y"}
+
+
+[instances.block_a_inst]
+module = "block_a"
+[instances.block_b1_inst]
+module = "block_b"
+[instances.block_b2_inst]
+module = "block_b"
+[instances.block_b3_inst]
+module = "block_b"
+[instances.block_b4_inst]
+module = "block_b"
+[instances.block_c_inst]
+module = "block_c"
+[instances.block_d_inst]
+module = "block_d"
+[instances.block_e_inst]
+module = "block_e"
+
+
+[connections.clocks]
+clk_x = [
+    { connection = "block_a_inst.clk" },
+    { connection = "block_b1_inst.clk" },
+    { connection = "block_b2_inst.clk" },
+    { connection = "block_b3_inst.clk" },
+    { connection = "block_b4_inst.clk" },
+]
+clk_y = [
+    { connection = "block_b1_inst.apb_clk" },
+    { connection = "block_b2_inst.apb_clk" },
+    { connection = "block_b3_inst.apb_clk" },
+    { connection = "block_b4_inst.apb_clk" },
+    { connection = "block_c_inst.clk" },
+    { connection = "block_d_inst.clk" },
+    { connection = "block_e_inst.clk" },
+]
+
+[connections.resets]
+rstn = [{ connection = "*.rstn" }]
+en_x = [
+    { connection = "block_a_inst.en" },
+    { connection = "block_b1_inst.en" },
+    { connection = "block_b2_inst.en" },
+    { connection = "block_b3_inst.en" },
+    { connection = "block_b4_inst.en" },
+]
+en_y = [
+    { connection = "block_c_inst.en" },
+    { connection = "block_d_inst.en" },
+    { connection = "block_e_inst.en" },
+]
+
+[connections.interfaces]
+databus = [{ connection = "block_d_inst.databus" }]
+
+
+[connections.wires_clk_x]
+datagen1 = [
+    { connection = "block_b1_inst.i_input_data" },
+    { connection = [
+        "block_a_inst.o_count_out[0]",
+        "8'h55",
+    ] },
+]
+datagen2 = [
+    { connection = "block_b2_inst.i_input_data" },
+    { connection = [
+        "block_a_inst.o_count_out[1]",
+        "8'h22",
+    ] },
+]
+datagen3 = [
+    { connection = "block_b3_inst.i_input_data" },
+    { connection = [
+        "block_a_inst.o_count_out[2]",
+        "8'h44",
+    ] },
+]
+datagen4 = [
+    { connection = "block_b4_inst.i_input_data" },
+    { connection = [
+        "block_a_inst.o_count_out[3]",
+        "8'ha3",
+    ] },
+]
+
+[connections.wires_clk_xy]
+sel_fo = [
+    { connection = "block_e_inst.o_sel" },
+    { connection = [
+        "block_b1_inst.i_trig",
+        "block_b2_inst.i_trig",
+        "block_b3_inst.i_trig",
+        "block_b4_inst.i_trig",
+    ], constraints = { type = "pulse", parameters = { setup = 2, hold = 1 } } },
+]
+
+[connections.wires_clk_y]
+data_agg = [
+    { connection = "block_c_inst.i_input_data" },
+    { connection = [
+        "block_b1_inst.o_smp",
+        "block_b2_inst.o_smp",
+        "block_b3_inst.o_smp",
+        "block_b4_inst.o_smp",
+    ] },
+]
+
+data_agg_buf = [
+    { connection = "block_c_inst.o_output_data" },
+    { connection = "block_d_inst.i_input_data" },
+]
+
+data_agg_buf_wr = [
+    { connection = "block_c_inst.o_wr" },
+    { connection = "block_d_inst.i_wr" },
+]
+
+addr_sel = [
+    { connection = "block_d_inst.databus.paddr" },
+    { connection = "block_e_inst.i_paddr", constraints = { type = "static" } },
+]

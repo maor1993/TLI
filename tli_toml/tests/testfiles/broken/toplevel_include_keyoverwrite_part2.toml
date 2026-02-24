@@ -1,0 +1,19 @@
+tli_version = "0.1.0"
+
+[connections.clocks]
+clk_x = [
+    { connection = "block_a_inst.clk" },
+    { connection = "block_b1_inst.clk" },
+    { connection = "block_b2_inst.clk" },
+    { connection = "block_b3_inst.clk" },
+    { connection = "block_b4_inst.clk" },
+]
+clk_y = [
+    { connection = "block_b1_inst.apb_clk" },
+    { connection = "block_b2_inst.apb_clk" },
+    { connection = "block_b3_inst.apb_clk" },
+    { connection = "block_b4_inst.apb_clk" },
+    { connection = "block_c_inst.clk" },
+    { connection = "block_d_inst.clk" },
+    { connection = "block_e_inst.clk" },
+]

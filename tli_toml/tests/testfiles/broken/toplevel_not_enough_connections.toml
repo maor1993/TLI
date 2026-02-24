@@ -1,0 +1,110 @@
+tli_version = "0.1.0"
+name = "top1"
+
+[requires]
+interfaces = [
+    "tests/testfiles/ex1/interfaces/ahb.toml",
+    "tests/testfiles/ex1/interfaces/apb.toml",
+    "tests/testfiles/ex1/interfaces/vgb.toml"
+]
+blocks = [
+    "tests/testfiles/ex1/blocks/block_a.toml",
+    "tests/testfiles/ex1/blocks/block_b.toml",
+    "tests/testfiles/ex1/blocks/block_c.toml",
+    "tests/testfiles/ex1/blocks/block_d.toml",
+]
+includes = [
+    "tests/testfiles/ex1/top1_part2.toml"
+]
+
+
+[properties.ports]
+ahb_top = { type = "ahb", direction = "slave", clock = "ggg_clk"}
+o_output1 = { type = "port", direction = "output", width = 1 }
+o_output2 = { type = "port", direction = "output", width = 1 }
+o_output3 = { type = "port", direction = "output", width = 1 }
+ggg_clk = {type="clock",direction="input",width=1,freq=500}
+rstn = {type="reset",direction="input",width=1,clock=""}
+en = {type="reset",direction="input",width=1,clock="ggg_clk"}
+ddd_en = {type="reset",direction="input",width=1,clock="ggg_clk"}
+
+
+
+[instances.block_a_inst]
+module = "block_a"
+
+[instances.block_b_inst]
+module = "block_b"
+parameters = { ADDR_WIDTH = 4, DATA_WIDTH = 32 }
+
+[instances.block_d_inst]
+module = "block_d"
+
+[instances.block_c1_inst]
+module = "block_c"
+
+[instances.block_c2_inst]
+module = "block_c"
+
+
+[connections.clocks]
+ggg_clk = [
+    {connection = "block_a_inst.clk"},
+    {connection = "block_b_inst.clk"},
+    {connection = "block_c1_inst.clk"},
+    {connection = "block_c2_inst.clk"},
+    {connection = "block_d_inst.clk"},
+]
+
+[connections.resets]
+rstn = [
+    {connection = "block_a_inst.rstn"},
+    {connection = "block_b_inst.rstn"},
+    {connection = "block_c1_inst.rstn"},
+    {connection = "block_c2_inst.rstn"},
+    {connection = "block_d_inst.rstn"},
+]
+ddd_en = [
+    {connection = "block_c1_inst.en"},
+    {connection = "block_c2_inst.en"},
+]
+en = [
+    {connection = "block_a_inst.en"},
+]
+
+[connections.interfaces]
+ahb_top = [
+    {connection = "block_a_inst.top1"},
+]
+gdf_apb = [
+    {connection = "block_a_inst.top2"},
+    {connection = "block_b_inst.top1"},
+]
+ddd_apb = [
+    {connection = "block_a_inst.top3"},
+    {connection = "block_c1_inst.top1"},
+]
+dgd_vgb = [
+    {connection = "block_b_inst.top2"},
+    {connection = "block_d_inst.top1"},
+]
+
+[connections.wires]
+ddd_trig = [
+    { connection = "block_c1_inst.i_ddd_trig"},
+] 
+
+
+m_ddd_en = [
+    { connection = ["block_c1_inst.i_ddd_en","block_c2_inst.i_ddd_en"]},
+    { connection = "block_d_inst.o_ddd_en"},   
+]
+
+
+
+o_output1 = [{ connection = "block_c1_inst.o_output1"}]
+o_output2 = [{ connection = "block_c1_inst.o_output2" }] 
+o_output3 = [{ connection = "block_c1_inst.o_output3"}]
+
+
+

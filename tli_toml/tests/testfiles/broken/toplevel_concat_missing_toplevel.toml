@@ -1,0 +1,68 @@
+tli_version = "0.1.0"
+name = "top6"
+
+[requires]
+blocks = [
+    "tests/testfiles/ex4/blocks/block_b.toml",
+    "tests/testfiles/ex4/blocks/block_c.toml",
+]
+
+
+[properties.ports]
+jeff = {type="port",direction="input",width=3}
+upstream = {type="port",direction = "output", width=3}
+clk = {type="clock",width=1,direction="input",freq=125}
+rstn = {type="reset",width=1,direction="input",clock=""}
+en = {type="reset",width=1,direction="input",clock="clk"}
+
+
+[instances]
+block_b1_inst = {module="block_b"}
+block_b2_inst = {module="block_b"}
+block_b3_inst = {module="block_b"}
+block_b4_inst = {module="block_b"}
+block_c_inst = {module="block_c",parameters={NUM_DEVS=4,BIT_WIDTH=16}}
+
+
+[connections.clocks]
+clk = [
+    { connection = "*.clk" },
+]
+
+
+
+[connections.resets]
+rstn = [{ connection = "*.rstn" }]
+en = [
+    { connection = "*.en" },
+
+]
+
+
+[connections.wires]
+data_agg = [
+    {connection="block_c_inst.i_input_data"},
+    {connection=["block_b4_inst.o_smp",
+                 "block_b3_inst.o_smp",
+                 "block_b2_inst.o_smp",
+                 "block_b1_inst.o_smp"]}
+]
+
+jeff = [
+    {connection=[
+        "block_b1_inst.i_trig",
+        "block_b2_inst.i_trig",
+        "block_b3_inst.i_trig"
+    ]},
+    # {connection="jeff"},
+]
+
+upstream =  [   
+    {connection="upstream"},
+    {connection=[
+        "block_b1_inst.o_trig",
+        "block_b2_inst.o_trig",
+        "block_b3_inst.o_trig"
+    ]},
+    ]
+

@@ -1,0 +1,146 @@
+tli_version = "0.1.0" # TLI version right now is 0.1.0
+name = "" # write the name of the module here, case sensitive
+
+
+# requires section defines additonal toml files that you need to build this file
+[requires]
+# interfaces needed for this top level
+interfaces = ["",]
+# modules we want to instansiate 
+blocks = ["",]
+# includes are partial top levels that will be merged with this toplevel.
+# this allows you to split the information to multiple files for easy handling.
+# for example, including the file toplevel_include_template.toml
+includes = ["toplevel_include_template.toml",]
+
+
+# define ports of the block here,
+# if you need an interface, write the basename of the interface the tool will populate the pins as defined by the interface file
+[properties.ports]
+ahb_top = { type = "ahb", direction = "slave", clock = "ggg_clk"}
+o_output1 = { type = "port", direction = "output", width = 1 }
+o_output2 = { type = "port", direction = "output", width = 1 }
+o_output3 = { type = "port", direction = "output", width = 1 }
+ggg_clk = {type="clock",direction="input",width=1,freq=500} # example Clock pin
+
+# Example enable/resets, if the enable/reset is sync, write the associated clock, 
+rstn = {type="reset",direction="input",width=1,clock=""} 
+en = {type="reset",direction="input",width=1,clock="ggg_clk"}
+ddd_en = {type="reset",direction="input",width=1,clock="ggg_clk"}
+
+
+
+# write each instance you want to create, the module that its instatsiating and the parameters.
+[instances]
+block_a_inst =  {module = "block_a"}
+block_b_inst =  {module = "block_b",parameters={ addr_width = 4, data_width = 32 }}
+block_d_inst =  {module = "block_d"}
+block_c1_inst = {module = "block_c"}
+block_c2_inst = {module = "block_c"}
+
+
+# define the connections needed, we can group this with any name we want, such as clocks, resets, ddd, etc.
+[connections.clocks]
+# for connections to top level ports, set the net name to the top level name like this:
+ggg_clk = [
+    {connection = "block_a_inst.clk"},
+    {connection = "block_b_inst.clk"},
+    {connection = "block_c1_inst.clk"},
+    {connection = "block_c2_inst.clk"},
+    {connection = "block_d_inst.clk"},
+]
+
+# same idea for other top level signals
+[connections.resets]
+rstn = [
+    {connection = "block_a_inst.rstn"},
+    {connection = "block_b_inst.rstn"},
+    {connection = "block_c1_inst.rstn"},
+    {connection = "block_c2_inst.rstn"},
+    {connection = "block_d_inst.rstn"},
+]
+ddd_en = [
+    {connection = "block_c1_inst.en"},
+    {connection = "block_c2_inst.en"},
+]
+en = [
+    {connection = "block_a_inst.en"},
+]
+
+
+[connections.wires]
+# to connect a net between two blocks, use any net name you want, and define the array of connections to the net.
+ddd_trig = [
+    { connection = "block_d_inst.o_ddd_trig"},
+    { connection = "block_c1_inst.i_ddd_trig"},
+] 
+
+# to connect a fixed value, write the fixed value that you want and to which ports it will be set to.
+# write the fixed value in verilog style (needs the ' symbol)
+"1'b0" = [
+    {connection = "block_c2_inst.i_ddd_trig"}
+]
+
+# to concat data into an array, set the first connection as the concated one
+# and set the second connection as an array of the concats needed.
+# here we can also an example of using a constraint 
+m_ddd_en = [
+    { connection = "block_d_inst.i_ddd_stat",constraints = { type = "static" }},   
+    { connection = ["30'b0","block_c1_inst.o_ddd_stat","block_c2_inst.o_ddd_stat"]},
+]
+
+# to break down an array to multiple connections, 
+#write the array first and the value to break second.
+enables = [
+    { connection = ["block_c1_inst.i_ddd_en","block_c2_inst.i_ddd_en"]},
+    { connection = "block_d_inst.o_enables[1:0]"},   
+]
+
+
+[connections.interfaces]
+# interfaces just like nets use the same connection style, 
+#just create a basename for the interface wires
+
+ahb_top = [
+    {connection = "block_a_inst.top1"},
+]
+
+gdf_apb = [
+    {connection = "block_a_inst.top2"},
+    {connection = "block_b_inst.top1"},
+]
+ddd_apb = [
+    {connection = "block_a_inst.top3"},
+    {connection = "block_c1_inst.top1"},
+    {connection = "block_c2_inst.top1"},
+]
+dgd_vgb = [
+    {connection = "block_b_inst.top2"},
+    {connection = "block_d_inst.top1"},
+]
+
+
+
+# to define a constraint, we write the constarints keyword and the name we want for this constraint
+# for example, pulse:
+[constraints.pulse]
+# we can define parameters for the constraint ruleset
+parameters = [{name="setup",default=1},{name="hold",default=1}]
+# here we define an array of python f-strings with the sdc commands we want to use 
+# the tool will replace automaticly output with the output of the net and input with the input of the net.
+# the tool will also replace the parameters before writing to the sdc file.
+ruleset = [
+    "set_multicycle_path -setup {setup} -hold {hold} -from [get_pins {output}] -to [get_pins {input}]"
+]
+
+# another example of constraint.
+[constraints.static]
+ruleset = [
+    "set_false_path -from [get_pins {output}] -to [get_pins {input}]"
+]
+
+
+
+
+
+

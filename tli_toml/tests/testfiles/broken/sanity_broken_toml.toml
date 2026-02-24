@@ -1,0 +1,29 @@
+tli_version = "0.1.0"
+name = "block_c"
+
+[properties.parameters]
+
+[properties.clocks]
+clk = { freq = 500 }
+[properties.resets]
+rstn = { clock = "" }
+en = { clock = "clk" }
+
+[properties.ports]
+top1 = { type = "apb", direction = "slave", clock = "clk", parameters = { addr_width = 10, data_width = 32 } }
+i_ddd_en = { type = "port", direction = "input", width = 5 }
+i_ddd_trig = { type = "port", direction = "input", width = 1 }
+o_output1 = { type = "port", direction = "output", width = 1 }
+o_output2 = { type = "port", direction = "output", width = 1 }
+o_output3 = { type = "port", direction = "output", width = 1 }
+
+[data.file_path]
+path = "tests/testfiles/ex1/rtl/block_c.v"
+[data.depends]
+synth = [
+    "jeff/jeff2/jeff3/block_c_oc.v",
+    "jeff/jeff2/jeff3/block_c_ic.v",
+    "jeff/jeff2/jeff3/block_c_blabla.v",
+]
+sim = ["jeff/jeff2/jeff3/block_c_cnt.v"]
+constraints = ["jeff/jeff2/jeff3/block_c.sdc"]

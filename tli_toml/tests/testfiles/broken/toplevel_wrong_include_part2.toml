@@ -1,0 +1,11 @@
+[constraints.pulse]
+parameters = [{name="setup",default=1},{name="hold",default=1}]
+ruleset = [
+    "set_multicycle_path -setup {setup} -hold {hold} -from [get_pins {output}] -to [get_pins {input}]"
+]
+
+[constraints.static]
+ruleset = [
+    "set_false_path -from [get_pins {output}] -to [get_pins {input}]"
+]
+

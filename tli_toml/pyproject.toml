@@ -1,0 +1,30 @@
+[tool.poetry]
+name = "tli-toml"
+version = "0.0.0"
+description = ""
+authors = ["maor malka"]
+readme = "README.md"
+
+[tool.poetry.dependencies]
+python = "^3.9"
+schema = "0.7.7"
+tli-rust = {version = "^0.1.0", source = "tli_rust"}
+rtoml = "^0.10.0"
+pydot = "^3.0.3"
+
+
+[[tool.poetry.source]]
+name = "tli_rust"
+url = "TODO"
+priority = "supplemental"
+
+[build-system]
+requires = ["poetry-core>=1.0.0", "poetry-dynamic-versioning>=1.0.0,<2.0.0"]
+build-backend = "poetry_dynamic_versioning.backend"
+
+[tool.pytest.ini_options]
+log_cli = 1
+# addopts = "--cov --cov-report=html:public --cov-report=xml:tmp/coverage.xml --junitxml=tmp/report.xml"
+
+[tool.poetry-dynamic-versioning]
+enable = true

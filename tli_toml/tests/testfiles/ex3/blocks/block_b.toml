@@ -1,0 +1,15 @@
+tli_version = "0.1.0"
+name="block_b"
+
+
+
+[properties.ports]
+i_trig = {type="port",width=1,direction="input",clock="clk"}
+o_smp = {type="port",width=16,direction="output",clock="clk"}
+clk = {type="clock",direction="input",width=1,freq=125}
+rstn = {type="reset",direction="input",width=1,clock=""}
+en = {type="reset",direction="input",width=1,clock="clk"}
+
+
+[data.file_path]
+path= ""

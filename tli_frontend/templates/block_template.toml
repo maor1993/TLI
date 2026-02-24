@@ -1,0 +1,45 @@
+tli_version = "0.1.0" # TLI version right now is 0.1.0
+name = "" # write the name of the module here, case sensitive
+
+# requires section defines additonal toml files that you need to build this file,
+# in blocks we currently only support addtional interface files
+[requires]
+# write an absolute or relative path to the file, the program supports enviorment variable solving
+# for example:
+interfaces = [
+   "$HOME/spec/interfaces/ahb.toml",
+   "$CMN_TOMLS/apb.toml"
+]
+
+# write the name of parameters you want to use here:
+# for example: (min is the default value)
+[properties.parameters]
+ADDR_WIDTH = {min=32}
+ADDR_WIDTH_PROT = {attributes=["dont_touch"]} # example protected parameter
+
+
+# define ports of the block here,
+# if you need an interface, write the basename of the interface the tool will populate the pins as defined by the interface file
+[properties.ports]
+clk = {type="clock",freq=500,direciton="input",width=1}
+rstn = {type="reset",clock="",direciton="input",width=1}
+en = {type="reset",clock="clk",direciton="input",width=1}
+
+# interface example, where the type is apb, the direction is mater and the associated clock is "clk"
+# we also set the parameters of the interface to be addr_width=4 and data_width=32
+top2 = {type="apb",direction="master",clock="clk",parameters={addr_width=4,data_width=32}}
+
+# a port example, named main_output, which is a port, output of a ADDR_WIDTHx16 packed array
+main_output = {type="port",direciton="output",width=["ADDR_WIDTH",16]}
+
+# if this toml is decribing an existing file, write the path to the file here. 
+# if you want a black box to be generated, set the path to ""
+# supports enviorment variables.
+# path is taken relative to revision path
+[data.file_path]
+path= "rtl/block_a.v"
+is_lib= false
+
+# defines the revisions for this block, allows you to create multiple revisions of the same block assuming the ports/parameters are the same.
+[data.depends.revs]
+v1 = {path="tests/testfiles/ex1/",build_type="list",default=true}

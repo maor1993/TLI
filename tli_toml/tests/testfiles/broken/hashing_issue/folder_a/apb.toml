@@ -1,0 +1,42 @@
+tli_version = "0.1.0"
+name = "apb"
+
+[properties.parameters]
+data_width = { min = 8, max = 32, step = 8 } # data bus width (fixed for apb5)
+addr_width = { min = 1, max = 32 }           # address width (valid range)
+[properties.ports]
+paddr   = {type="port", width = "addr_width" }   # address
+pprot   = {type="port", width = 3 }              # prot bits
+psel    = {type="port", width = 1 }               # peripheral select
+penable = {type="port", width = 1 }            # peripheral enable
+pwrite  = {type="port", width = 1 }             # write strobe
+pwdata  = {type="port", width = "data_width" }  # write data
+pready  = {type="port", width = 1 ,default ="1'b1"} # ready
+pstrb   = {type="port", width = "data_width/8" } # data strobe
+prdata  = {type="port", width = "data_width" }  # read data
+pslverr = {type="port", width = 1 }            # slave error
+
+[modport.master]
+paddr =   { direction = "output"  , presence = "required" }
+pprot =   { direction = "output"  , presence = "optional" }
+psel =    { direction = "output"   , presence = "required" }
+penable = { direction = "output",  presence = "required" }
+pwrite =  { direction = "output" , presence = "required" }
+pwdata =  { direction = "output" , presence = "required" }
+pstrb =   { direction = "output"  ,presence = "required" }
+pready =  { direction = "input"  , presence = "required" }
+prdata =  { direction = "input"  , presence = "required" }
+pslverr = { direction = "input" , presence = "optional" }
+
+
+[modport.slave]
+paddr = { direction = "input"   , presence = "required" }
+pprot = { direction = "input"   , presence = "optional" }
+psel = { direction = "input"    , presence = "required" }
+penable = { direction = "input" , presence = "required" }
+pwrite = { direction = "input"  , presence = "required" }
+pwdata = { direction = "input"  , presence = "required" }
+pstrb = { direction = "input"   , presence = "required" }
+pready = { direction = "output" , presence = "required" }
+prdata = { direction = "output" , presence = "required" }
+pslverr = { direction = "output", presence = "optional" }

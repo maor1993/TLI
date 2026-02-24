@@ -1,0 +1,168 @@
+digraph G {
+    //splines = line;
+    style = invis;
+    rankdir = "LR";
+    label = "top5 - Apr 18th, 2024 a53b9900";
+    labelloc = "t";
+    graph [fontname = "helvetica";];
+    node [fontname = "helvetica";];
+    edge [fontname = "helvetica";];
+
+    fontsize = 40;
+    subgraph cluster_inputs {
+        style = invis;
+        node [style = filled; shape = cds;];
+        en_x [label = "en_x";];
+        en_y [label = "en_y";];
+        clk_x [label = "clk_x";];
+        clk_y [label = "clk_y";];
+        rstn [label = "rstn";];
+    }
+    subgraph cluster_outputs {
+        style = invis;
+        node [style = filled; shape = cds;];
+        databus [label = "databus";];
+    }
+    
+    
+    
+    /**
+     * Entities
+     */
+    
+    subgraph instances {
+        node [shape = record; fillcolor = "#fcfd91"; style = filled;];
+        subgraph cluster_clk_x_domain {
+            label = "clk_x_domain";
+            fillcolor = "#dcfcd1";
+            style = filled;
+            block_a_inst [label = "{{<clk> clk|<rstn> rstn|<en> en}|block_a_inst|{<o_count_out> o_count_out}}"];
+        }
+       subgraph cluster_clk_y_domain {
+            label = "clk_y_domain";
+            fillcolor = "#fff2ce";
+            style = filled;
+            block_c_inst [label = "{{<i_input_data> i_input_data|<clk> clk|<rstn> rstn|<en> en}|block_c_inst|{<o_output_data> o_output_data|<o_wr> o_wr}}";];
+            block_d_inst [label = "{{<i_input_data> i_input_data|<i_wr> i_wr|<clk> clk|<rstn> rstn|<en> en}|block_d_inst|{<databus> databus}}";];
+            block_e_inst [label = "{{<i_paddr> i_paddr|<clk> clk|<rstn> rstn|<en> en}|block_e_inst|{<o_sel> o_sel}}";];
+        }
+        subgraph cluster_clk_x_clk_y_domain {
+            label = "clk_x_clk_y_domain";
+            fillcolor = "#859c7e"; 
+            style = filled;
+            block_b1_inst [label = "{{<i_input_data> i_input_data|<i_trig> i_trig|<clk> clk|<apb_clk> apb_clk|<rstn> rstn|<en> en}|block_b1_inst|{<o_smp> o_smp}}";];
+            block_b2_inst [label = "{{<i_input_data> i_input_data|<i_trig> i_trig|<clk> clk|<apb_clk> apb_clk|<rstn> rstn|<en> en}|block_b2_inst|{<o_smp> o_smp}}";];
+            block_b3_inst [label = "{{<i_input_data> i_input_data|<i_trig> i_trig|<clk> clk|<apb_clk> apb_clk|<rstn> rstn|<en> en}|block_b3_inst|{<o_smp> o_smp}}";];
+            block_b4_inst [label = "{{<i_input_data> i_input_data|<i_trig> i_trig|<clk> clk|<apb_clk> apb_clk|<rstn> rstn|<en> en}|block_b4_inst|{<o_smp> o_smp}}";];
+        }
+        
+
+    }
+
+    
+    
+    /**
+     * Relationships
+     */
+    subgraph interfaces {
+        subgraph apb {
+            edge [color = blue; penwidth = 3;];
+            block_d_inst:databus:e -> databus:w [label = "databus",weight=1000];
+        }
+    }
+    subgraph wires_clk_x {
+        // edge [style=invis];
+        edge [color = green;];
+        block_a_inst:o_count_out:e -> block_b1_inst:i_input_data:w [label = "datagen1[15:8]",weight=100];
+        block_a_inst:o_count_out:e -> block_b2_inst:i_input_data:w [label = "datagen2[15:8]",weight=100];
+        block_a_inst:o_count_out:e -> block_b3_inst:i_input_data:w [label = "datagen3[15:8]",weight=100];
+        block_a_inst:o_count_out:e -> block_b4_inst:i_input_data:w [label = "datagen4[15:8]",weight=100];
+        "0x55":e -> block_b1_inst:i_input_data:w [label = "datagen1[7:0]",weight=100];
+        "0x22":e -> block_b2_inst:i_input_data:w [label = "datagen2[7:0]",weight=100];
+        "0x44":e -> block_b3_inst:i_input_data:w [label = "datagen3[7:0]",weight=100];
+        "0xa3":e -> block_b4_inst:i_input_data:w [label = "datagen4[7:0]",weight=100];
+    }
+
+    subgraph wires_clk_xy {
+        // edge [style=invis];
+        subgraph sel_fo {
+            edge [color = green;];
+            block_e_inst:o_sel -> block_b1_inst:i_trig [label="sel_fo[0]"];
+            block_e_inst:o_sel -> block_b2_inst:i_trig [label="sel_fo[1]"];
+            block_e_inst:o_sel -> block_b3_inst:i_trig [label="sel_fo[2]"];
+            block_e_inst:o_sel -> block_b4_inst:i_trig [label="sel_fo[3]"];
+        }
+    }
+
+    subgraph wires_clk_y {
+        // edge [style=invis];
+       subgraph data_agg_buf {
+            edge [color = green;];
+            block_c_inst:o_output_data:e -> block_d_inst:i_input_data:w [label ="data_agg_buf[47:0]",weight=100]
+        }
+         subgraph data_agg_buf_wr {
+            edge [color = green;];
+            block_c_inst:o_wr:e -> block_d_inst:i_wr:w [label ="data_agg_buf_wr"]
+        }
+        subgraph data_agg {
+            edge [color = green;];
+            block_b1_inst:o_smp:e -> block_c_inst:i_input_data [label = "data_agg[11:0]",weight=100]
+            block_b2_inst:o_smp:e -> block_c_inst:i_input_data [label = "data_agg[23:12]",weight=100]
+            block_b3_inst:o_smp:e -> block_c_inst:i_input_data [label = "data_agg[35:24]",weight=100]
+            block_b4_inst:o_smp:e -> block_c_inst:i_input_data [label = "data_agg[47:36]",weight=100]
+        }
+
+        subgraph add_sel {
+            block_d_inst:databus -> block_e_inst:i_paddr [label = "addr_sel[15:0]",constraint=false];
+        }
+
+    }
+    
+
+    subgraph clocks {
+        // edge [style=invis];
+        edge [constraint=false];
+        subgraph clk_x {
+            edge [color = red;];
+            clk_x:e -> block_a_inst:clk:w;
+            clk_x:e -> block_b1_inst:clk:w;
+            clk_x:e -> block_b2_inst:clk:w;
+            clk_x:e -> block_b3_inst:clk:w;
+            clk_x:e -> block_b4_inst:clk:w;
+        }
+        subgraph clk_y {
+            edge [color = maroon;];
+            clk_y:e -> block_c_inst:clk:w;
+            clk_y:e -> block_d_inst:clk:w;
+            clk_y:e -> block_e_inst:clk:w;
+        }
+    }
+    subgraph resets {
+        edge [style=invis];
+        subgraph rstn {
+            edge [color = cadetblue;];
+            rstn:e -> block_a_inst:rstn:w;
+            rstn:e -> block_b1_inst:rstn:w;
+            rstn:e -> block_b2_inst:rstn:w;
+            rstn:e -> block_b3_inst:rstn:w;
+            rstn:e -> block_b4_inst:rstn:w;
+            rstn:e -> block_c_inst:rstn:w;
+            rstn:e -> block_d_inst:rstn:w;
+            rstn:e -> block_e_inst:rstn:w;
+        }
+        subgraph en_x {
+            edge [color = cornflowerblue;];
+            en_x:e -> block_a_inst:en:w;
+            en_x:e -> block_b1_inst:en:w;
+            en_x:e -> block_b2_inst:en:w;
+            en_x:e -> block_b3_inst:en:w;
+            en_x:e -> block_b4_inst:en:w;
+        }
+        subgraph en_y {
+            edge [color = lightskyblue;];
+            en_y:e -> block_c_inst:en:w;
+            en_y:e -> block_d_inst:en:w;
+            en_y:e -> block_e_inst:en:w;
+        }
+    }
+}

@@ -1,0 +1,13 @@
+tli_version = "0.1.0"
+name = "block_e"
+
+[properties.ports]
+i_paddr = { type = "port", width = 16, direction = "input" }
+o_sel = { type = "port", width = 4, direction = "output" }
+clk = {type="clock",direction="input",width=1,freq=125}
+rstn = {type="reset",direction="input",width=1,clock=""}
+en = {type="reset",direction="input",width=1,clock="clk"}
+
+
+[data.file_path]
+path = ""
